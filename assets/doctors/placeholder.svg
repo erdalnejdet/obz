@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Hekim görseli (yer tutucu)">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f8f9"/><stop offset="1" stop-color="#cfe9ee"/></linearGradient>
+<radialGradient id="lt" cx=".7" cy=".2" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3eaf2"/></linearGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c6d8"/><stop offset="1" stop-color="#9fb0c8"/></linearGradient>
+</defs>
+<rect width="400" height="500" fill="url(#bg)"/>
+<rect width="400" height="500" fill="url(#lt)"/>
+<g opacity=".08" fill="#1c2f59"><rect x="300" y="40" width="16" height="56" rx="4"/><rect x="280" y="60" width="56" height="16" rx="4"/></g>
+<!-- gövde / önlük -->
+<path d="M40 500c6-92 52-150 160-150s154 58 160 150z" fill="url(#coat)"/>
+<path d="M200 352l-34 0 34 92 34-92z" fill="#1c2f59"/>
+<path d="M176 352l24 64 24-64" fill="#28bbc5"/>
+<path d="M150 356l50 144M250 356l-50 144" stroke="#d3dce8" stroke-width="3" fill="none"/>
+<!-- steteskop -->
+<path d="M150 360c-14 40-6 74 22 84M250 360c14 40 6 74-22 84" stroke="#1c2f59" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="200" cy="452" r="14" fill="#1c2f59"/><circle cx="200" cy="452" r="7" fill="#28bbc5"/>
+<path d="M172 444q28 14 56 0" stroke="#1c2f59" stroke-width="6" fill="none"/>
+<!-- boyun + baş -->
+<rect x="176" y="300" width="48" height="60" rx="20" fill="url(#skin)"/>
+<ellipse cx="200" cy="232" rx="66" ry="80" fill="url(#skin)"/>
+<path d="M134 222c-6-62 30-96 70-96 44 0 72 32 64 96-8-30-30-48-66-48-36 0-58 18-68 48z" fill="#5d6f8e"/>
+<!-- yaka kartı -->
+<rect x="246" y="392" width="54" height="34" rx="6" fill="#fff" stroke="#d3dce8"/><rect x="254" y="402" width="30" height="5" rx="2" fill="#28bbc5"/><rect x="254" y="412" width="38" height="4" rx="2" fill="#c3cede"/>
+</svg>

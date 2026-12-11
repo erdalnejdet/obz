@@ -1,0 +1,316 @@
+/* İstanbul Cerrahi – Landing Page etkileşimleri (bağımlılıksız) */
+(() => {
+  'use strict';
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const WA = '905316507657';
+  let lastBmi = null;
+
+  /* ---- Analytics yardımcı (GTM/GA4 varsa dataLayer'a yazar) ---- */
+  const track = (event, data = {}) => { (window.dataLayer = window.dataLayer || []).push({ event, ...data }); };
+  $$('[data-track]').forEach(a => a.addEventListener('click', () => track(a.dataset.track)));
+  $$('a[href^="tel:"]').forEach(a => a.addEventListener('click', () => track('phone_click', { number: a.getAttribute('href') })));
+
+  /* ---- Yıl ---- */
+  const yr = $('#yr'); if (yr) yr.textContent = new Date().getFullYear();
+
+  /* ---- Header gölgesi + mobil dock + aktif menü ---- */
+  const hdr = $('#hdr'), dock = $('.dock'), fab = $('#fab');
+  const onScroll = () => {
+    const y = scrollY;
+    hdr.classList.toggle('is-scrolled', y > 10);
+    const nearForm = $('#randevu').getBoundingClientRect();
+    const formVisible = nearForm.top < innerHeight && nearForm.bottom > 0;
+    dock.classList.toggle('is-on', y > 500 && !formVisible);
+    fab?.classList.toggle('is-on', y > 450 && !formVisible);
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  const navLinks = $$('.nav a');
+  const secObs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  navLinks.forEach(a => { const s = $(a.getAttribute('href')); if (s) secObs.observe(s); });
+
+  /* ---- Reveal ---- */
+  const revObs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('is-in'); revObs.unobserve(e.target); }
+  }), { threshold: .12 });
+  $$('.reveal').forEach(el => {
+    const sib = [...el.parentElement.children].filter(c => c.classList.contains('reveal'));
+    el.style.setProperty('--d', Math.min(sib.indexOf(el), 6) * 0.08 + 's');
+    revObs.observe(el);
+  });
+
+  /* ---- Sayaçlar ---- */
+  const fmt = n => n.toLocaleString('tr-TR');
+  const count = el => {
+    const end = +el.dataset.count, suf = el.dataset.suffix || '';
+    if (reduce) { el.textContent = fmt(end) + suf; return; }
+    const t0 = performance.now(), dur = 1600;
+    const step = t => {
+      const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = fmt(Math.round(end * e)) + suf;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const cObs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && !e.target.closest('.reel')) { count(e.target); cObs.unobserve(e.target); }
+  }), { threshold: .6 });
+  $$('[data-count]').forEach(el => cObs.observe(el));
+
+  /* ---- H1 kelime döndürücü ---- */
+  const words = ['yeni bir başlangıç.', 'sağlıklı kilo.', 'daha hafif yarınlar.', 'kendinize yatırım.'];
+  const rw = $('.rotator__word');
+  if (rw && !reduce) {
+    let i = 0;
+    setInterval(() => {
+      rw.classList.add('out');
+      setTimeout(() => { i = (i + 1) % words.length; rw.textContent = words[i]; rw.classList.remove('out'); rw.style.animation = 'none'; void rw.offsetWidth; rw.style.animation = ''; }, 450);
+    }, 2800);
+  }
+
+  /* ---- Hero reel (video gibi sahne oynatıcı) ---- */
+  const reel = $('#heroReel');
+  if (reel) {
+    const scenes = $$('.reel__scene', reel), bars = $$('.reel__bars i', reel);
+    let idx = 0, t0 = performance.now();
+    const show = n => {
+      scenes.forEach((s, k) => s.classList.toggle('is-on', k === n));
+      bars.forEach((b, k) => b.style.setProperty('--p', k < n ? 1 : 0));
+      const c = $('[data-count]', scenes[n]); if (c) count(c);
+      idx = n; t0 = performance.now();
+    };
+    const loop = t => {
+      const dur = +scenes[idx].dataset.dur, p = Math.min((t - t0) / dur, 1);
+      bars[idx].style.setProperty('--p', p);
+      if (p >= 1) show((idx + 1) % scenes.length);
+      requestAnimationFrame(loop);
+    };
+    show(0);
+    if (!reduce) requestAnimationFrame(loop);
+  }
+
+  /* ---- Sinematik tanıtım oynatıcı ---- */
+  const player = $('#player');
+  if (player) {
+    const video = $('video', player);
+    if (video) { $$('.story', player).forEach(s => s.remove()); }
+    const stories = $$('.story', player), tabs = $$('[data-go]', player), btn = $('#playBtn');
+    const DUR = 5200; let cur = 0, start = performance.now(), paused = reduce, elapsed = 0, visible = false;
+    $$('.story__ui--cal i', player).forEach((el, k) => el.style.setProperty('--i', k));
+    const go = n => {
+      cur = (n + stories.length) % stories.length; start = performance.now(); elapsed = 0;
+      stories.forEach((s, k) => s.classList.toggle('is-on', k === cur));
+      tabs.forEach((b, k) => { b.setAttribute('aria-selected', k === cur); b.querySelector('i').style.setProperty('--p', k < cur ? 1 : 0); });
+    };
+    const setPaused = v => {
+      paused = v; player.classList.toggle('is-paused', v);
+      btn.setAttribute('aria-pressed', String(!v)); btn.setAttribute('aria-label', v ? 'Oynat' : 'Duraklat');
+      if (video) v ? video.pause() : video.play();
+      if (!v) start = performance.now() - elapsed;
+    };
+    const tick = t => {
+      if (!paused && visible && stories.length) {
+        elapsed = t - start;
+        const p = Math.min(elapsed / DUR, 1);
+        tabs[cur].querySelector('i').style.setProperty('--p', p);
+        if (p >= 1) go(cur + 1);
+      } else if (paused || !visible) start = t - elapsed;
+      requestAnimationFrame(tick);
+    };
+    tabs.forEach(b => b.addEventListener('click', () => { go(+b.dataset.go); track('reel_chapter', { chapter: b.textContent.trim() }); }));
+    btn.addEventListener('click', () => setPaused(!paused));
+    player.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1);
+      else if (e.key === ' ') { e.preventDefault(); setPaused(!paused); }
+    });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: .35 }).observe(player);
+    setPaused(paused); go(0); requestAnimationFrame(tick);
+  }
+
+  /* ---- Paket sekmeleri ---- */
+  const tabBtns = $$('.tabs [data-tab]');
+  tabBtns.forEach(b => b.addEventListener('click', () => {
+    tabBtns.forEach(x => x.setAttribute('aria-selected', x === b));
+    $$('.pkg').forEach(p => {
+      const on = p.dataset.group === b.dataset.tab;
+      p.hidden = !on; if (on) { p.classList.remove('is-in'); requestAnimationFrame(() => p.classList.add('is-in')); }
+    });
+  }));
+
+  /* ---- Modal form ----
+     [data-modal] olan tüm CTA'lar modalı açar. data-branch varsa yöntem modal'a ve ana forma işlenir. */
+  const modal = $('#leadModal'), mForm = $('#modalForm'), sel = $('#f-branch');
+  const defaultSub = $('#m-sub')?.textContent;
+  const openModal = (opts = {}) => {
+    if (!modal || modal.open) return;
+    const sub = $('#m-sub');
+    mForm.branch.value = (sel && sel.value) || 'Henüz bilmiyorum, yönlendirilmek istiyorum';
+    if (opts.branch) { mForm.branch.value = opts.branch; sub.textContent = `${opts.branch} için ön değerlendirme: bilgilerinizi bırakın, ekibimiz sizi arasın.`; }
+    else if (lastBmi) sub.textContent = `VKİ'niz ${lastBmi}. Bilgilerinizi bırakın; obezite ekibimiz size uygun yolu telefonda anlatsın.`;
+    else sub.textContent = defaultSub;
+    const bh = $('#bmi'); if (bh?.h.value) { mForm.boy.value = bh.h.value; mForm.kilo.value = bh.w.value; }
+    modal.showModal(); document.body.classList.add('modal-open');
+    setTimeout(() => mForm.name.focus(), 60);
+    track('modal_open', { source: opts.source || 'cta', item: opts.branch || '' });
+  };
+  const closeModal = () => { modal?.close(); };
+  modal?.addEventListener('close', () => document.body.classList.remove('modal-open'));
+  modal?.addEventListener('click', e => { if (e.target === modal) closeModal(); }); // arka plana tıkla → kapat
+  $$('[data-close]', modal || document).forEach(b => b.addEventListener('click', closeModal));
+  $$('[data-modal]').forEach(a => a.addEventListener('click', e => {
+    if (!modal) return;
+    e.preventDefault();
+    const v = a.dataset.branch;
+    if (v && sel) sel.value = v;
+    if (v) track('select_item', { item: v });
+    openModal({ branch: v, source: a.dataset.track || a.className.split(' ')[0] });
+  }));
+
+  /* Çıkış niyeti: masaüstünde imleç sayfadan çıkınca, oturumda 1 kez, 20 sn sonra */
+  const t0Page = Date.now();
+  document.addEventListener('mouseout', e => {
+    if (e.relatedTarget || e.clientY > 10 || matchMedia('(max-width:720px)').matches) return;
+    if (Date.now() - t0Page < 20000 || sessionStorage.getItem('exitShown')) return;
+    if (document.querySelector('.lead-form.is-sent')) return;
+    sessionStorage.setItem('exitShown', '1');
+    openModal({ source: 'exit_intent' });
+  });
+
+  /* ---- VKİ hesaplayıcı (gösterge + forma aktarma + fab kişiselleştirme) ---- */
+  const bmi = $('#bmi');
+  bmi?.addEventListener('submit', e => {
+    e.preventDefault();
+    const h = +bmi.h.value / 100, w = +bmi.w.value, out = bmi.out;
+    if (!h || !w || h < 1.2 || h > 2.3 || w < 30 || w > 350) { out.textContent = 'Lütfen geçerli bir boy (cm) ve kilo (kg) girin.'; return; }
+    const v = w / (h * h), r = v.toFixed(1).replace('.', ',');
+    lastBmi = r;
+    let msg, band;
+    if (v >= 40) { band = 4; msg = 'Obezite cerrahisi için değerlendirme aralığındasınız.'; }
+    else if (v >= 35) { band = 3; msg = 'Kiloya bağlı bir hastalığınız varsa cerrahi değerlendirme önerilebilir.'; }
+    else if (v >= 30) { band = 2; msg = 'Metabolik hastalığınız varsa cerrahi ya da kilo yönetimi programı için görüşelim.'; }
+    else if (v >= 25) { band = 1; msg = 'Diyetisyen eşliğinde kilo yönetimi programı size uygun olabilir.'; }
+    else { band = 0; msg = 'VKİ değeriniz cerrahi aralığın altında.'; }
+    out.innerHTML = `<b>${msg}</b>`;
+    // gösterge: VKİ 18 → -90°, 45 → +90°
+    const ang = Math.max(-90, Math.min(90, ((v - 18) / 27) * 180 - 90));
+    $('.gauge__needle', bmi).style.transform = `rotate(${ang}deg)`;
+    $('.gauge__v b', bmi).textContent = r;
+    $$('.legend li').forEach((li, k) => li.classList.toggle('is-on', k === band));
+    $('.bmi__send', bmi).hidden = false;
+    // forma aktar
+    const fh = $('#f-h'), fw = $('#f-w');
+    if (fh) fh.value = bmi.h.value; if (fw) fw.value = bmi.w.value;
+    // sabit butonu kişiselleştir
+    const ft = $('#fabTitle'), fs = $('#fabSub');
+    if (ft && v >= 30) { ft.textContent = `VKİ ${r}: Ön değerlendirme al`; fs.textContent = 'Ücretsiz · ekibimiz sizi arasın'; }
+    fab?.classList.add('nudge'); setTimeout(() => fab?.classList.remove('nudge'), 1000);
+    track('bmi_calc', { bmi: +v.toFixed(1) });
+  });
+
+  /* ---- Sabit butonu periyodik dürt (dikkat çekici, rahatsız etmeden) ---- */
+  if (fab && !reduce) setInterval(() => {
+    if (!fab.classList.contains('is-on') || document.hidden) return;
+    fab.classList.add('nudge'); setTimeout(() => fab.classList.remove('nudge'), 1000);
+  }, 9000);
+
+  /* ---- Hekim slider ---- */
+  const drs = $('#drs');
+  $$('[data-slide]').forEach(b => b.addEventListener('click', () => {
+    drs?.scrollBy({ left: +b.dataset.slide * drs.clientWidth * .8, behavior: 'smooth' });
+  }));
+
+
+  /* ---- Ortak form mantığı (ana form + modal) → WhatsApp ----
+     Kural: Ad Soyad ve Telefon zorunlu, E-posta isteğe bağlı (doluysa geçerli olmalı).
+     Kendi CRM/endpoint'iniz varsa ENDPOINT'i doldurun; önce oraya POST eder, sonra WhatsApp'ı açar. */
+  const ENDPOINT = ''; // örn. 'https://api.istanbulcerrahi.com/lead'
+  const validate = f => {
+    let ok = true;
+    $$('input,select,textarea', f).forEach(el => {
+      if (el.type === 'hidden') return;
+      const bad = el.type === 'checkbox' ? (el.required && !el.checked) : !el.checkValidity();
+      el.classList.toggle('is-bad', bad);
+      if (bad && ok) { ok = false; el.focus(); }
+    });
+    return ok;
+  };
+  const buildText = d => {
+    const vki = d.boy && d.kilo ? (d.kilo / Math.pow(d.boy / 100, 2)).toFixed(1).replace('.', ',') : '';
+    return [
+      'Merhaba, obezite cerrahisi ön değerlendirme talebi:',
+      `Ad Soyad: ${d.name}`,
+      `Telefon: ${d.tel}`,
+      d.mail && `E-posta: ${d.mail}`,
+      d.boy && `Boy: ${d.boy} cm`,
+      d.kilo && `Kilo: ${d.kilo} kg`,
+      vki && `VKİ: ${vki}`,
+      d.branch && `Yöntem: ${d.branch}`,
+      d.ins && `Güvence: ${d.ins}`,
+      d.msg && `Not: ${d.msg}`
+    ].filter(Boolean).join('\n');
+  };
+  $$('.lead-form').forEach(f => {
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const msgEl = $('.form__msg', f); msgEl.classList.remove('err');
+      if (!validate(f)) {
+        msgEl.textContent = 'Lütfen Ad Soyad, Telefon ve onay alanını kontrol edin.'; msgEl.classList.add('err');
+        return;
+      }
+      const d = Object.fromEntries(new FormData(f));
+      const params = new URLSearchParams(location.search);
+      const utm = ['utm_source', 'utm_medium', 'utm_campaign'].map(k => params.get(k)).filter(Boolean).join(' / ');
+      if (ENDPOINT) {
+        try { await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, kvkk: !!d.kvkk, utm, form: f.id, page: location.href }) }); } catch (_) {}
+      }
+      track('generate_lead', { form: f.id, item: d.branch || '', insurance: d.ins || '', has_email: !!d.mail });
+      msgEl.textContent = 'Teşekkürler! Talebiniz WhatsApp üzerinden iletiliyor…';
+      f.classList.add('is-sent');
+      window.open(`https://wa.me/${WA}?text=${encodeURIComponent(buildText(d))}`, '_blank', 'noopener');
+      f.reset();
+      if (f === mForm) setTimeout(closeModal, 1800);
+    });
+    $$('input,select,textarea', f).forEach(el => el.addEventListener('input', () => el.classList.remove('is-bad')));
+  });
+
+  /* ---- Hero canvas: akan "nabız" partikülleri ---- */
+  const cv = $('#heroFx');
+  if (cv && !reduce) {
+    const ctx = cv.getContext('2d'); let W, H, dpr, pts = [], run = true;
+    const size = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pts = Array.from({ length: Math.round(W * H / 16000) }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: Math.random() * 1.6 + .4 }));
+    };
+    size(); addEventListener('resize', size);
+    new IntersectionObserver(([e]) => { run = e.isIntersecting; if (run) requestAnimationFrame(draw); }).observe(cv);
+    let ph = 0;
+    function draw() {
+      if (!run) return;
+      ctx.clearRect(0, 0, W, H);
+      for (const p of pts) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
+        ctx.fillStyle = 'rgba(74,215,223,.55)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      }
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i], b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d = dx * dx + dy * dy;
+        if (d < 12000) { ctx.strokeStyle = `rgba(40,187,197,${.16 * (1 - d / 12000)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      }
+      // EKG çizgisi
+      ph += 2.2; const y0 = H * .86;
+      ctx.beginPath(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(74,215,223,.35)';
+      for (let x = 0; x <= W; x += 4) {
+        const k = ((x + ph) % 420) / 420; let y = y0;
+        if (k > .40 && k < .44) y -= 22; else if (k > .44 && k < .48) y += 30; else if (k > .48 && k < .53) y -= 48; else if (k > .53 && k < .57) y += 12;
+        x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+      requestAnimationFrame(draw);
+    }
+  }
+})();

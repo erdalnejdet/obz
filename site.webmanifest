@@ -1,0 +1,10 @@
+{
+  "name": "İstanbul Cerrahi – Obezite Cerrahisi",
+  "short_name": "Obezite",
+  "lang": "tr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1c2f59",
+  "icons": [{ "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
