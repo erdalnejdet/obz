@@ -4,6 +4,8 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Konu sayfaları alt klasörde: yollar main.js'in bulunduğu klasöre göre çözülür
+  const ROOT = new URL('.', document.currentScript.src).href;
   let lastBmi = null;
 
   /* ---- Analytics yardımcı (GTM/GA4 varsa dataLayer'a yazar) ---- */
@@ -30,7 +32,7 @@
   const secObs = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  navLinks.forEach(a => { const s = $(a.getAttribute('href')); if (s) secObs.observe(s); });
+  navLinks.forEach(a => { const h = a.getAttribute('href'), s = h.startsWith('#') && $(h); if (s) secObs.observe(s); });
 
   /* ---- Mobil menü ---- */
   const burger = $('#burger'), mnav = $('#mnav');
@@ -175,7 +177,7 @@
     vBranch = b.dataset.branch || '';
     vbox.classList.toggle('vbox--wide', 'wide' in b.dataset);
     $('#vbox-title').textContent = b.dataset.title;
-    vv.poster = `assets/video/${id}.jpg`; vv.src = `assets/video/${id}.mp4`;
+    vv.poster = `${ROOT}assets/video/${id}.jpg`; vv.src = `${ROOT}assets/video/${id}.mp4`;
     vbox.showModal(); document.body.classList.add('modal-open');
     vv.play().catch(() => {});
     track('video_open', { video: id });
@@ -189,12 +191,54 @@
     vbox.close();
   });
 
+  /* ---- Video sahnesi: soldaki oynatıcı + konu listesi ---- */
+  const stage = $('#stage');
+  if (stage) {
+    const sv = $('#stageVid'), cover = $('#stagePlay'), end = $('#stageEnd'), rows = $$('[data-stage]');
+    let cur = rows[0];
+    const rowOf = b => b.closest('.vrow');
+    const load = b => {
+      const { stage: id, title, dur } = b.dataset;
+      cur = b;
+      rows.forEach(r => { rowOf(r).classList.toggle('is-on', r === b); r.setAttribute('aria-expanded', r === b); rowOf(r).style.removeProperty('--p'); });
+      sv.pause(); sv.removeAttribute('src'); sv.controls = false; sv.load();
+      sv.poster = `${ROOT}assets/video/${id}.jpg`; sv.setAttribute('aria-label', title);
+      $('img', cover).src = `${ROOT}assets/video/${id}.webp`;
+      $('b', cover).textContent = title; $('small span', cover).textContent = dur;
+      cover.setAttribute('aria-label', 'Videoyu oynat: ' + title);
+      cover.hidden = false; end.hidden = true;
+    };
+    const play = () => {
+      if (!sv.getAttribute('src')) { sv.src = `${ROOT}assets/video/${cur.dataset.stage}.mp4`; track('video_open', { video: cur.dataset.stage }); }
+      cover.hidden = true; end.hidden = true; sv.controls = true;
+      sv.play().catch(() => {});
+    };
+    cover.addEventListener('click', () => { play(); sv.focus({ preventScroll: true }); });
+    rows.forEach(b => b.addEventListener('click', () => {
+      if (b !== cur) load(b);
+      play();
+      if (matchMedia('(max-width:900px)').matches) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }));
+    sv.addEventListener('timeupdate', () => { if (sv.duration) rowOf(cur).style.setProperty('--p', sv.currentTime / sv.duration); });
+    sv.addEventListener('ended', () => {
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      sv.controls = false; end.hidden = false;
+    });
+    $('#stageNext').addEventListener('click', () => { load(rows[(rows.indexOf(cur) + 1) % rows.length]); play(); });
+    $('#stageCta').addEventListener('click', () => openModal({ branch: cur.dataset.branch || '', source: 'video' }));
+    // Oynarken mobil alt şerit videonun ve konu listesinin üstünü örtmesin
+    ['play', 'pause', 'ended', 'emptied'].forEach(n => sv.addEventListener(n, () => document.body.classList.toggle('vid-on', !sv.paused && !sv.ended)));
+    // Başka bir pencere açılınca ya da sahne ekrandan çıkınca ses arkada sürmesin
+    document.addEventListener('click', e => { if (e.target.closest('[data-modal],[data-video]')) sv.pause(); });
+    new IntersectionObserver(([x]) => { if (!x.isIntersecting && !document.fullscreenElement) sv.pause(); }).observe(stage);
+  }
+
   /* Çıkış niyeti: masaüstünde imleç sayfadan çıkınca, oturumda 1 kez, 20 sn sonra */
   const t0Page = Date.now();
   document.addEventListener('mouseout', e => {
     if (e.relatedTarget || e.clientY > 10 || matchMedia('(max-width:720px)').matches) return;
     if (Date.now() - t0Page < 20000 || sessionStorage.getItem('exitShown')) return;
-    if (document.querySelector('.lead-form.is-sent') || vbox?.open) return;
+    if (document.querySelector('.lead-form.is-sent') || vbox?.open || $('#stageVid')?.paused === false) return;
     sessionStorage.setItem('exitShown', '1');
     openModal({ source: 'exit_intent' });
   });
@@ -245,7 +289,7 @@
 
   /* ---- Ortak form mantığı (ana form + modal) → mail.php ----
      Ad Soyad, telefon ve KVKK zorunlu. E-posta isteğe bağlı. */
-  const ENDPOINT = 'mail.php';
+  const ENDPOINT = ROOT + 'mail.php';
   const validate = f => {
     let ok = true;
     $$('input,select,textarea', f).forEach(el => {
