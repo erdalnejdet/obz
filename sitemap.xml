@@ -1,10 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://istanbulcerrahi.com/obezite-cerrahisi/</loc>
     <xhtml:link rel="alternate" hreflang="tr-TR" href="https://istanbulcerrahi.com/obezite-cerrahisi/"/>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-12-24</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/obezite-giris.jpg</video:thumbnail_loc>
+      <video:title>Kilonuz var, nereden başlamalı?</video:title>
+      <video:description>Ameliyat mı, ilaç mı? Prof. Dr. Bora Koç, kilo sorununda önce sebebin ve gerçek durumun anlaşılması gerektiğini anlatıyor.</video:description>
+      <video:content_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/obezite-giris.mp4</video:content_loc>
+      <video:duration>21</video:duration>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/tup-mide.jpg</video:thumbnail_loc>
+      <video:title>Tüp mide oldum, kilo aldım. Ne yapmalı?</video:title>
+      <video:description>Tüp mide sonrası kilo veremeyen ya da geri alan hastalarda standart tek ameliyat yerine, testlerle kişiye uygun yöntem belirleniyor.</video:description>
+      <video:content_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/tup-mide.mp4</video:content_loc>
+      <video:duration>30</video:duration>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/zayiflama-igneleri.jpg</video:thumbnail_loc>
+      <video:title>Zayıflama iğneleri: doğrular, yanlışlar</video:title>
+      <video:description>Zayıflama iğneleri neden popüler, nasıl kullanılıyor, bırakınca ne oluyor? Hekim gözünden kısa bir değerlendirme.</video:description>
+      <video:content_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/zayiflama-igneleri.mp4</video:content_loc>
+      <video:duration>68</video:duration>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/uyku-apnesi.jpg</video:thumbnail_loc>
+      <video:title>Uyku apnesi ve obezite ilişkisi</video:title>
+      <video:description>Uykuda nefes neden kesiliyor? Boyun çevresindeki yağlanma ve dil kökünün etkisi, obeziteyle bağlantısı.</video:description>
+      <video:content_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/uyku-apnesi.mp4</video:content_loc>
+      <video:duration>29</video:duration>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/deri-sarkmasi.jpg</video:thumbnail_loc>
+      <video:title>Yürüyüş deri sarkmasını önler mi?</video:title>
+      <video:description>İleri derecede obez hastalarda kilo kaybı sonrası sarkma ve aynı hastanede sunulan çözümler.</video:description>
+      <video:content_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/deri-sarkmasi.mp4</video:content_loc>
+      <video:duration>36</video:duration>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/obezite-merkezi.jpg</video:thumbnail_loc>
+      <video:title>Obezite Cerrahisi Uygulama Ünitesi</video:title>
+      <video:description>Prof. Dr. Bora Koç, İstanbul Cerrahi Hastanesi Obezite Cerrahisi Uygulama Ünitesi'ni tanıtıyor.</video:description>
+      <video:content_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/obezite-merkezi.mp4</video:content_loc>
+      <video:duration>56</video:duration>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/hastane.jpg</video:thumbnail_loc>
+      <video:title>İstanbul Cerrahi Hastanesi tanıtım</video:title>
+      <video:description>İstanbul Cerrahi Hastanesi Fulya binası, bekleme alanları, hasta odaları ve ameliyathane katı.</video:description>
+      <video:content_loc>https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/hastane.mp4</video:content_loc>
+      <video:duration>46</video:duration>
+    </video:video>
   </url>
 </urlset>

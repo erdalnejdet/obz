@@ -12,15 +12,22 @@
 - Gastrik bypass (Roux-en-Y): kısıtlayıcı + emilimi azaltıcı; reflü ve Tip 2 diyabette öne çıkabilir.
 - Mini (tek anastomozlu) gastrik bypass.
 - Metabolik cerrahi (Tip 2 diyabet).
+- Revizyon (tekrar) obezite cerrahisi: önceki ameliyat sonrası yetersiz kilo kaybı veya yeniden kilo alımı.
 - Cerrahi dışı kilo yönetimi (endokrinoloji + diyetisyen).
 - Kilo kaybı sonrası vücut şekillendirme (plastik cerrahi).
 Süreler genel bilgidir, kişiye göre değişir.
 
 ## Ekip
-- Prof. Dr. Bora Koç – Obezite ve Metabolik Cerrahi
-- Uzm. Dr. Ferda Çelik – Obezite ve kilo yönetimi, insülin direnci, diyabet
-- Uzm. Dyt. Seçil Akdoğan – Beslenme
-- Op. Dr. Sinem Sıngın Sezer – Obezite sonrası vücut şekillendirme
+- Prof. Dr. Bora Koç – Genel cerrahi profesörü. Obezite ve metabolik cerrahi, tüp mide, duodenal switch ve revizyonel obezite cerrahisi alanlarında çalışıyor. Eğitim: İstanbul Tıp Fakültesi; Okmeydanı EAH cerrahi ihtisası.
+- Prof. Dr. Toygar Toydemir – Obezite, revizyonel (tekrar) obezite, reflü ve laparoskopik cerrahi alanlarında çalışıyor. New York Lenox Hill Hastanesi'nde revizyon obezite cerrahisi üzerine çalıştı, Cleveland Klinik'te robotik cerrahi eğitimi aldı. Eğitim: Ege Üniversitesi Tıp Fakültesi; Şişli Etfal EAH genel cerrahi uzmanlığı.
+
+## Videolar (Prof. Dr. Bora Koç, Türkçe)
+- [Kilonuz var, nereden başlamalı?](https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/obezite-giris.mp4): Ameliyat mı, ilaç mı? Prof. Dr. Bora Koç, kilo sorununda önce sebebin ve gerçek durumun anlaşılması gerektiğini anlatıyor.
+- [Tüp mide oldum, kilo aldım. Ne yapmalı?](https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/tup-mide.mp4): Tüp mide sonrası kilo veremeyen ya da geri alan hastalarda standart tek ameliyat yerine, testlerle kişiye uygun yöntem belirleniyor.
+- [Zayıflama iğneleri: doğrular, yanlışlar](https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/zayiflama-igneleri.mp4): Zayıflama iğneleri neden popüler, nasıl kullanılıyor, bırakınca ne oluyor? Hekim gözünden kısa bir değerlendirme.
+- [Uyku apnesi ve obezite ilişkisi](https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/uyku-apnesi.mp4): Uykuda nefes neden kesiliyor? Boyun çevresindeki yağlanma ve dil kökünün etkisi, obeziteyle bağlantısı.
+- [Yürüyüş deri sarkmasını önler mi?](https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/deri-sarkmasi.mp4): İleri derecede obez hastalarda kilo kaybı sonrası sarkma ve aynı hastanede sunulan çözümler.
+- [Obezite Cerrahisi Uygulama Ünitesi](https://istanbulcerrahi.com/obezite-cerrahisi/assets/video/obezite-merkezi.mp4): Prof. Dr. Bora Koç, İstanbul Cerrahi Hastanesi Obezite Cerrahisi Uygulama Ünitesi'ni tanıtıyor.
 
 ## Süreç
 1. Ön görüşme ve tetkikler (kan, endoskopi, görüntüleme, endokrinoloji, diyetisyen)

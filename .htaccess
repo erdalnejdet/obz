@@ -1,0 +1,9 @@
+# SMTP ayarı ve hata kaydı tarayıcıdan okunamasın.
+<FilesMatch "^(mail-config\.php|mail-config\.sample\.php|mail-error\.log)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>

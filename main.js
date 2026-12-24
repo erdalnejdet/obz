@@ -4,7 +4,6 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const WA = '905316507657';
   let lastBmi = null;
 
   /* ---- Analytics yardımcı (GTM/GA4 varsa dataLayer'a yazar) ---- */
@@ -33,6 +32,22 @@
   }), { rootMargin: '-45% 0px -50% 0px' });
   navLinks.forEach(a => { const s = $(a.getAttribute('href')); if (s) secObs.observe(s); });
 
+  /* ---- Mobil menü ---- */
+  const burger = $('#burger'), mnav = $('#mnav');
+  const setMenu = open => {
+    if (!burger || !mnav) return;
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+    hdr.classList.toggle('menu-open', open);
+    document.body.classList.toggle('menu-lock', open);
+    if (open) { mnav.hidden = false; requestAnimationFrame(() => mnav.classList.add('is-open')); }
+    else { mnav.classList.remove('is-open'); setTimeout(() => { if (!mnav.classList.contains('is-open')) mnav.hidden = true; }, 350); }
+  };
+  burger?.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  $$('a', mnav || document.createElement('nav')).forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  addEventListener('resize', () => { if (innerWidth > 1080) setMenu(false); });
+
   /* ---- Reveal ---- */
   const revObs = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('is-in'); revObs.unobserve(e.target); }
@@ -57,7 +72,7 @@
     requestAnimationFrame(step);
   };
   const cObs = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting && !e.target.closest('.reel')) { count(e.target); cObs.unobserve(e.target); }
+    if (e.isIntersecting) { count(e.target); cObs.unobserve(e.target); }
   }), { threshold: .6 });
   $$('[data-count]').forEach(el => cObs.observe(el));
 
@@ -72,26 +87,9 @@
     }, 2800);
   }
 
-  /* ---- Hero reel (video gibi sahne oynatıcı) ---- */
-  const reel = $('#heroReel');
-  if (reel) {
-    const scenes = $$('.reel__scene', reel), bars = $$('.reel__bars i', reel);
-    let idx = 0, t0 = performance.now();
-    const show = n => {
-      scenes.forEach((s, k) => s.classList.toggle('is-on', k === n));
-      bars.forEach((b, k) => b.style.setProperty('--p', k < n ? 1 : 0));
-      const c = $('[data-count]', scenes[n]); if (c) count(c);
-      idx = n; t0 = performance.now();
-    };
-    const loop = t => {
-      const dur = +scenes[idx].dataset.dur, p = Math.min((t - t0) / dur, 1);
-      bars[idx].style.setProperty('--p', p);
-      if (p >= 1) show((idx + 1) % scenes.length);
-      requestAnimationFrame(loop);
-    };
-    show(0);
-    if (!reduce) requestAnimationFrame(loop);
-  }
+  /* ---- Hero video: yalnızca görünürken, hareket azaltma kapalıyken oynar ---- */
+  const hv = $('#heroVid');
+  if (hv && !reduce) new IntersectionObserver(([e]) => { e.isIntersecting ? hv.play().catch(() => {}) : hv.pause(); }, { threshold: .2 }).observe(hv);
 
   /* ---- Sinematik tanıtım oynatıcı ---- */
   const player = $('#player');
@@ -149,7 +147,7 @@
     if (!modal || modal.open) return;
     const sub = $('#m-sub');
     mForm.branch.value = (sel && sel.value) || 'Henüz bilmiyorum, yönlendirilmek istiyorum';
-    if (opts.branch) { mForm.branch.value = opts.branch; sub.textContent = `${opts.branch} için ön değerlendirme: bilgilerinizi bırakın, ekibimiz sizi arasın.`; }
+    if (opts.branch) { mForm.branch.value = opts.branch; sub.textContent = `${opts.branch}: bilgilerinizi bırakın, ekibimiz sizi arasın.`; }
     else if (lastBmi) sub.textContent = `VKİ'niz ${lastBmi}. Bilgilerinizi bırakın; obezite ekibimiz size uygun yolu telefonda anlatsın.`;
     else sub.textContent = defaultSub;
     const bh = $('#bmi'); if (bh?.h.value) { mForm.boy.value = bh.h.value; mForm.kilo.value = bh.w.value; }
@@ -170,12 +168,33 @@
     openModal({ branch: v, source: a.dataset.track || a.className.split(' ')[0] });
   }));
 
+  /* ---- Video penceresi: dosya ancak tıklanınca indirilir ---- */
+  const vbox = $('#videoBox'), vv = $('#vboxVideo'); let vBranch = '';
+  $$('[data-video]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.video;
+    vBranch = b.dataset.branch || '';
+    vbox.classList.toggle('vbox--wide', 'wide' in b.dataset);
+    $('#vbox-title').textContent = b.dataset.title;
+    vv.poster = `assets/video/${id}.jpg`; vv.src = `assets/video/${id}.mp4`;
+    vbox.showModal(); document.body.classList.add('modal-open');
+    vv.play().catch(() => {});
+    track('video_open', { video: id });
+  }));
+  vbox?.addEventListener('close', () => { vv.pause(); vv.removeAttribute('src'); vv.load(); document.body.classList.remove('modal-open'); });
+  vbox?.addEventListener('click', e => { if (e.target === vbox) vbox.close(); });
+  $('#vboxClose')?.addEventListener('click', () => vbox.close());
+  // dialog 'close' olayı sonradan gelir; formu ondan sonra aç ki kaydırma kilidi kalkmasın
+  $('#vboxCta')?.addEventListener('click', () => {
+    vbox.addEventListener('close', () => openModal({ branch: vBranch, source: 'video' }), { once: true });
+    vbox.close();
+  });
+
   /* Çıkış niyeti: masaüstünde imleç sayfadan çıkınca, oturumda 1 kez, 20 sn sonra */
   const t0Page = Date.now();
   document.addEventListener('mouseout', e => {
     if (e.relatedTarget || e.clientY > 10 || matchMedia('(max-width:720px)').matches) return;
     if (Date.now() - t0Page < 20000 || sessionStorage.getItem('exitShown')) return;
-    if (document.querySelector('.lead-form.is-sent')) return;
+    if (document.querySelector('.lead-form.is-sent') || vbox?.open) return;
     sessionStorage.setItem('exitShown', '1');
     openModal({ source: 'exit_intent' });
   });
@@ -224,34 +243,18 @@
   }));
 
 
-  /* ---- Ortak form mantığı (ana form + modal) → WhatsApp ----
-     Kural: Ad Soyad ve Telefon zorunlu, E-posta isteğe bağlı (doluysa geçerli olmalı).
-     Kendi CRM/endpoint'iniz varsa ENDPOINT'i doldurun; önce oraya POST eder, sonra WhatsApp'ı açar. */
-  const ENDPOINT = ''; // örn. 'https://api.istanbulcerrahi.com/lead'
+  /* ---- Ortak form mantığı (ana form + modal) → mail.php ----
+     Ad Soyad, telefon ve KVKK zorunlu. E-posta isteğe bağlı. */
+  const ENDPOINT = 'mail.php';
   const validate = f => {
     let ok = true;
     $$('input,select,textarea', f).forEach(el => {
-      if (el.type === 'hidden') return;
+      if (el.type === 'hidden' || el.name === 'hp_field') return;
       const bad = el.type === 'checkbox' ? (el.required && !el.checked) : !el.checkValidity();
       el.classList.toggle('is-bad', bad);
       if (bad && ok) { ok = false; el.focus(); }
     });
     return ok;
-  };
-  const buildText = d => {
-    const vki = d.boy && d.kilo ? (d.kilo / Math.pow(d.boy / 100, 2)).toFixed(1).replace('.', ',') : '';
-    return [
-      'Merhaba, obezite cerrahisi ön değerlendirme talebi:',
-      `Ad Soyad: ${d.name}`,
-      `Telefon: ${d.tel}`,
-      d.mail && `E-posta: ${d.mail}`,
-      d.boy && `Boy: ${d.boy} cm`,
-      d.kilo && `Kilo: ${d.kilo} kg`,
-      vki && `VKİ: ${vki}`,
-      d.branch && `Yöntem: ${d.branch}`,
-      d.ins && `Güvence: ${d.ins}`,
-      d.msg && `Not: ${d.msg}`
-    ].filter(Boolean).join('\n');
   };
   $$('.lead-form').forEach(f => {
     f.addEventListener('submit', async e => {
@@ -261,18 +264,32 @@
         msgEl.textContent = 'Lütfen Ad Soyad, Telefon ve onay alanını kontrol edin.'; msgEl.classList.add('err');
         return;
       }
-      const d = Object.fromEntries(new FormData(f));
+      const btn = $('button[type="submit"]', f);
+      const btnLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Gönderiliyor…';
+      msgEl.textContent = '';
       const params = new URLSearchParams(location.search);
       const utm = ['utm_source', 'utm_medium', 'utm_campaign'].map(k => params.get(k)).filter(Boolean).join(' / ');
-      if (ENDPOINT) {
-        try { await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, kvkk: !!d.kvkk, utm, form: f.id, page: location.href }) }); } catch (_) {}
+      const body = new FormData(f);
+      body.set('page', location.href);
+      if (utm) body.set('utm', utm);
+      try {
+        const res = await fetch(ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok) throw new Error((data && data.message) || 'Gönderilemedi');
+        track('generate_lead', { form: f.id, item: body.get('branch') || '', has_email: !!body.get('mail') });
+        msgEl.textContent = data.message || 'Teşekkürler! Talebiniz iletildi, ekibimiz sizi arayacak.';
+        f.classList.add('is-sent');
+        f.reset();
+        if (f === mForm) setTimeout(closeModal, 1800);
+      } catch (err) {
+        msgEl.textContent = (err && err.message) || 'Talebiniz şu an iletilemedi. Lütfen 444 44 24’ü arayın veya WhatsApp’tan yazın.';
+        msgEl.classList.add('err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = btnLabel;
       }
-      track('generate_lead', { form: f.id, item: d.branch || '', insurance: d.ins || '', has_email: !!d.mail });
-      msgEl.textContent = 'Teşekkürler! Talebiniz WhatsApp üzerinden iletiliyor…';
-      f.classList.add('is-sent');
-      window.open(`https://wa.me/${WA}?text=${encodeURIComponent(buildText(d))}`, '_blank', 'noopener');
-      f.reset();
-      if (f === mForm) setTimeout(closeModal, 1800);
     });
     $$('input,select,textarea', f).forEach(el => el.addEventListener('input', () => el.classList.remove('is-bad')));
   });
