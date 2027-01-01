@@ -1,2 +1,6 @@
 mail-config.php
 mail-error.log
+node_modules/
+.env
+.env.local
+.vercel/

@@ -1,0 +1,9 @@
+# Vercel PHP çalıştırmaz; formlar api/mail.js üzerinden gider.
+mail.php
+mail-config.php
+mail-config.sample.php
+mail-error.log
+PHPMailer
+tools
+.htaccess
+.env*
