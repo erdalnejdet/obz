@@ -8,7 +8,7 @@
 - Uygunluğa muayene ve tetkiklerle hekim karar verir.
 
 ## Yöntemler
-- Tüp mide (laparoskopik sleeve gastrektomi): kısıtlayıcı; ~1–1,5 saat; hastanede 2–3 gün.
+- Tüp mide (laparoskopik sleeve gastrektomi): kısıtlayıcı; genellikle 1 saatten kısa; hastanede 2 gece.
 - Gastrik bypass (Roux-en-Y): kısıtlayıcı + emilimi azaltıcı; reflü ve Tip 2 diyabette öne çıkabilir.
 - Mini (tek anastomozlu) gastrik bypass.
 - Metabolik cerrahi (Tip 2 diyabet).
@@ -18,7 +18,7 @@
 Süreler genel bilgidir, kişiye göre değişir.
 
 ## Ekip
-- Prof. Dr. Bora Koç – Genel cerrahi profesörü. Obezite ve metabolik cerrahi, tüp mide, duodenal switch ve revizyonel obezite cerrahisi alanlarında çalışıyor. Eğitim: İstanbul Tıp Fakültesi; Okmeydanı EAH cerrahi ihtisası.
+- Prof. Dr. Bora Koç – Genel cerrahi profesörü. Obezite ve metabolik cerrahi, tüp mide, RNY gastrik bypass, diyabet cerrahisi, duodenal switch ve revizyonel obezite cerrahisi alanlarında çalışıyor. Eğitim: İstanbul Tıp Fakültesi; Okmeydanı EAH cerrahi ihtisası.
 - Prof. Dr. Toygar Toydemir – Obezite, revizyonel (tekrar) obezite, reflü ve laparoskopik cerrahi alanlarında çalışıyor. New York Lenox Hill Hastanesi'nde revizyon obezite cerrahisi üzerine çalıştı, Cleveland Klinik'te robotik cerrahi eğitimi aldı. Eğitim: Ege Üniversitesi Tıp Fakültesi; Şişli Etfal EAH genel cerrahi uzmanlığı.
 
 ## Videolar (Prof. Dr. Bora Koç, Türkçe)
@@ -31,8 +31,8 @@ Süreler genel bilgidir, kişiye göre değişir.
 
 ## Süreç
 1. Ön görüşme ve tetkikler (kan, endoskopi, görüntüleme, endokrinoloji, diyetisyen)
-2. Laparoskopik ameliyat (genellikle 1–2 saat)
-3. İlk haftalar: sıvı → püre → yumuşak → katı beslenme; masa başı işe dönüş çoğunlukla 1–2 hafta
+2. Laparoskopik ameliyat (genellikle 1 saatten kısa; hastanede 2 gece)
+3. İlk haftalar: ilk iki hafta protein içeceği ağırlıklı beslenme, ardından sebze yemekleri, üçüncü hafta itibarıyla katı gıdalar; taburculuk sonrası işe dönüş
 4. Uzun vadeli takip: kontroller, vitamin-mineral desteği
 
 ## Ücret ve sigorta
