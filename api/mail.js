@@ -15,7 +15,7 @@ const TEXT = {
     tel: 'Lütfen geçerli bir telefon numarası girin.',
     kvkk: 'Devam etmek için aydınlatma metnini onaylayın.',
     mail: 'E-posta adresi geçersiz.',
-    fail: 'Talebiniz şu an iletilemedi. Lütfen 444 44 24’ü arayın veya WhatsApp’tan yazın.',
+    fail: 'Talebiniz şu an iletilemedi. Lütfen 0212 296 94 50 numarasını arayın veya WhatsApp’tan yazın.',
     back: 'Sayfaya dön',
   },
   es: {

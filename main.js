@@ -6,7 +6,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Konu sayfaları alt klasörde: yollar main.js'in bulunduğu klasöre göre çözülür
   const ROOT = new URL('.', document.currentScript.src).href;
-  let lastBmi = null;
+  let lastBmi = null, lastBody = null;
 
   /* ---- Analytics yardımcı (GTM/GA4 varsa dataLayer'a yazar) ---- */
   const track = (event, data = {}) => { (window.dataLayer = window.dataLayer || []).push({ event, ...data }); };
@@ -152,7 +152,7 @@
     if (opts.branch) { mForm.branch.value = opts.branch; sub.textContent = `${opts.branch}: bilgilerinizi bırakın, ekibimiz sizi arasın.`; }
     else if (lastBmi) sub.textContent = `VKİ'niz ${lastBmi}. Bilgilerinizi bırakın; obezite ekibimiz size uygun yolu telefonda anlatsın.`;
     else sub.textContent = defaultSub;
-    const bh = $('#bmi'); if (bh?.h.value) { mForm.boy.value = bh.h.value; mForm.kilo.value = bh.w.value; }
+    mForm.boy.value = lastBody ? lastBody.cm : ''; mForm.kilo.value = lastBody ? lastBody.kg : '';
     modal.showModal(); document.body.classList.add('modal-open');
     setTimeout(() => mForm.name.focus(), 60);
     track('modal_open', { source: opts.source || 'cta', item: opts.branch || '' });
@@ -245,19 +245,27 @@
 
   /* ---- VKİ hesaplayıcı (gösterge + forma aktarma + fab kişiselleştirme) ---- */
   const bmi = $('#bmi');
-  bmi?.addEventListener('submit', e => {
-    e.preventDefault();
-    const h = +bmi.h.value / 100, w = +bmi.w.value, out = bmi.out;
-    if (!h || !w || h < 1.2 || h > 2.3 || w < 30 || w > 350) { out.textContent = 'Lütfen geçerli bir boy (cm) ve kilo (kg) girin.'; return; }
-    const v = w / (h * h), r = v.toFixed(1).replace('.', ',');
-    lastBmi = r;
+  const bmiNum = i => parseFloat(i.value.trim().replace(',', '.')) || 0;
+  // Boy "1,70" gibi metre olarak yazılırsa santimetreye çevrilir.
+  const bmiRead = () => { const h = bmiNum(bmi.h); return { cm: h > 0 && h < 3 ? Math.round(h * 100) : h, kg: bmiNum(bmi.w) }; };
+  const cmOk = cm => cm >= 120 && cm <= 230, kgOk = kg => kg >= 30 && kg <= 350;
+  const bmiClear = text => {
+    lastBmi = null; lastBody = null;
+    bmi.out.textContent = text; bmi.out.classList.remove('is-err');
+    $('.gauge__needle', bmi).style.transform = ''; $('.gauge__v b', bmi).textContent = '–';
+    $$('.legend li').forEach(li => li.classList.remove('is-on'));
+    $('.bmi__send', bmi).hidden = true;
+  };
+  const bmiShow = ({ cm, kg }) => {
+    const v = +(kg / (cm / 100) ** 2).toFixed(1), r = v.toFixed(1).replace('.', ',');
+    lastBmi = r; lastBody = { cm, kg };
     let msg, band;
     if (v >= 40) { band = 4; msg = 'Obezite cerrahisi için değerlendirme aralığındasınız.'; }
     else if (v >= 35) { band = 3; msg = 'Kiloya bağlı bir hastalığınız varsa cerrahi değerlendirme önerilebilir.'; }
     else if (v >= 30) { band = 2; msg = 'Metabolik hastalığınız varsa cerrahi ya da kilo yönetimi programı için görüşelim.'; }
     else if (v >= 25) { band = 1; msg = 'Diyetisyen eşliğinde kilo yönetimi programı size uygun olabilir.'; }
     else { band = 0; msg = 'VKİ değeriniz cerrahi aralığın altında.'; }
-    out.innerHTML = `<b>${msg}</b>`;
+    bmi.out.innerHTML = `<b>${msg}</b>`; bmi.out.classList.remove('is-err');
     // gösterge: VKİ 18 → -90°, 45 → +90°
     const ang = Math.max(-90, Math.min(90, ((v - 18) / 27) * 180 - 90));
     $('.gauge__needle', bmi).style.transform = `rotate(${ang}deg)`;
@@ -266,12 +274,34 @@
     $('.bmi__send', bmi).hidden = false;
     // forma aktar
     const fh = $('#f-h'), fw = $('#f-w');
-    if (fh) fh.value = bmi.h.value; if (fw) fw.value = bmi.w.value;
+    if (fh) fh.value = cm; if (fw) fw.value = kg;
     // sabit butonu kişiselleştir
     const ft = $('#fabTitle'), fs = $('#fabSub');
     if (ft && v >= 30) { ft.textContent = `VKİ ${r}: Ön değerlendirme al`; fs.textContent = 'Ücretsiz · ekibimiz sizi arasın'; }
+    return v;
+  };
+  let bmiTimer, bmiSent;
+  const bmiTrack = v => { const k = v.toFixed(1); if (k !== bmiSent) { bmiSent = k; track('bmi_calc', { bmi: +k }); } };
+  // Sonuç yazarken kendiliğinden çıkar; düğmeye basmak şart değildir.
+  bmi?.addEventListener('input', e => {
+    e.target.classList.remove('is-bad'); clearTimeout(bmiTimer);
+    const d = bmiRead();
+    if (cmOk(d.cm) && kgOk(d.kg)) { const v = bmiShow(d); bmiTimer = setTimeout(() => bmiTrack(v), 1200); }
+    else bmiClear(cmOk(d.cm) ? 'Şimdi kilonuzu yazın.' : kgOk(d.kg) ? 'Şimdi boyunuzu yazın.' : 'Boyunuzu ve kilonuzu yazın, sonuç burada görünecek.');
+  });
+  bmi?.addEventListener('submit', e => {
+    e.preventDefault(); clearTimeout(bmiTimer);
+    const d = bmiRead(), badH = !cmOk(d.cm), badW = !kgOk(d.kg);
+    bmi.h.classList.toggle('is-bad', badH); bmi.w.classList.toggle('is-bad', badW);
+    if (badH || badW) {
+      bmiClear(badH ? 'Boyunuzu santimetre olarak yazın. Örnek: 170' : 'Kilonuzu yazın. Örnek: 115');
+      bmi.out.classList.add('is-err'); (badH ? bmi.h : bmi.w).focus();
+      return;
+    }
+    bmiTrack(bmiShow(d));
+    document.activeElement?.blur(); // mobil klavye sonucu kapatmasın
+    $('.gauge', bmi).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     fab?.classList.add('nudge'); setTimeout(() => fab?.classList.remove('nudge'), 1000);
-    track('bmi_calc', { bmi: +v.toFixed(1) });
   });
 
   /* ---- Sabit butonu periyodik dürt (dikkat çekici, rahatsız etmeden) ---- */
@@ -328,7 +358,7 @@
         f.reset();
         if (f === mForm) setTimeout(closeModal, 1800);
       } catch (err) {
-        msgEl.textContent = (err && err.message) || 'Talebiniz şu an iletilemedi. Lütfen 444 44 24’ü arayın veya WhatsApp’tan yazın.';
+        msgEl.textContent = (err && err.message) || 'Talebiniz şu an iletilemedi. Lütfen 0212 296 94 50 numarasını arayın veya WhatsApp’tan yazın.';
         msgEl.classList.add('err');
       } finally {
         btn.disabled = false;

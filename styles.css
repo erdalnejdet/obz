@@ -453,7 +453,10 @@ abbr[title]{text-decoration:none;color:var(--red);cursor:help}
 .bmi-card label{display:grid;gap:6px;font-weight:800;color:var(--navy);font-size:.85rem}
 .bmi-card label span{color:var(--muted);font-weight:600}
 .bmi-card input{width:100%;padding:16px;border-radius:16px;border:1.5px solid #dbe3ec;background:#fff;font:800 1.4rem var(--sans);color:var(--navy)}
-.bmi-card input:focus{outline:none;border-color:var(--teal)}
+.bmi-card input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(40,187,197,.18)}
+.bmi-card input::placeholder{color:#7a869c;font-weight:500;font-size:1.05rem;opacity:1}
+.bmi-card input.is-bad{border-color:#d70827}
+.bmi__out.is-err{color:#b3061f}
 .gauge{position:relative;max-width:300px;width:100%;margin:6px auto 0}
 .gauge svg{width:100%;height:auto;overflow:visible}
 .gauge__needle{transform-origin:100px 100px;transform:rotate(-90deg);transition:transform 1.2s cubic-bezier(.3,1.4,.5,1)}
